@@ -20,6 +20,68 @@ export const DEVOTIONAL_RECORD_TYPES = [
   'family-blessing',
 ] as const;
 
+export const SACRED_MATRIX_REPETITION_TARGET = 1_200;
+
+export const SACRED_MATRIX_STAGES = [
+  { id: 'intention', label: 'Set an intention', sequence: '' },
+  { id: 'opening', label: 'Opening pattern', sequence: '7 · 9 · 3' },
+  { id: 'expansion', label: 'Expanded pattern', sequence: '77 · 99 · 33' },
+  { id: 'culmination', label: 'Culminating pattern', sequence: '777 · 999 · 333' },
+  { id: 'closing', label: 'Close with reflection', sequence: '∞' },
+] as const;
+
+export type SacredMatrixStageId = (typeof SACRED_MATRIX_STAGES)[number]['id'];
+export type SacredMatrixFlow = {
+  stageId: SacredMatrixStageId | 'not-started' | 'complete';
+  completedRepetitions: number;
+};
+
+const sacredMatrixStageIds = SACRED_MATRIX_STAGES.map(stage => stage.id);
+
+export function createSacredMatrixFlow(): SacredMatrixFlow {
+  return { stageId: 'not-started', completedRepetitions: 0 };
+}
+
+export function startSacredMatrixFlow(flow: SacredMatrixFlow): SacredMatrixFlow {
+  if (flow.stageId !== 'not-started') {
+    throw new Error('Restart the current symbolic session before starting again.');
+  }
+  return { ...flow, stageId: 'intention' };
+}
+
+export function advanceSacredMatrixFlow(flow: SacredMatrixFlow): SacredMatrixFlow {
+  if (flow.stageId === 'not-started') {
+    throw new Error('Begin the symbolic session first.');
+  }
+  if (flow.stageId === 'complete') {
+    throw new Error('Restart the symbolic session before continuing.');
+  }
+
+  const currentIndex = sacredMatrixStageIds.indexOf(flow.stageId);
+  const nextStage = sacredMatrixStageIds[currentIndex + 1];
+  return {
+    ...flow,
+    stageId: nextStage ?? 'complete',
+  };
+}
+
+export function setSacredMatrixRepetitionCount(
+  flow: SacredMatrixFlow,
+  count: number,
+): SacredMatrixFlow {
+  if (flow.stageId === 'not-started' || flow.stageId === 'complete') {
+    throw new Error('Start an active symbolic session before updating its optional count.');
+  }
+  if (!Number.isSafeInteger(count) || count < 0 || count > SACRED_MATRIX_REPETITION_TARGET) {
+    throw new Error(`Enter a whole number from 0 to ${SACRED_MATRIX_REPETITION_TARGET}.`);
+  }
+  return { ...flow, completedRepetitions: count };
+}
+
+export function restartSacredMatrixFlow(): SacredMatrixFlow {
+  return createSacredMatrixFlow();
+}
+
 export const devotionalDraftSchema = z.object({
   title: z.string().trim().min(1, 'Add a short title.').max(120),
   recordType: z.enum(DEVOTIONAL_RECORD_TYPES),

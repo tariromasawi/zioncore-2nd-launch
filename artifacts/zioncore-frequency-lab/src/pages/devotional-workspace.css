@@ -54,6 +54,10 @@
   .devotional-mark { width:42px;height:42px; }
   .devotional-title-row .page-title { font-size:38px; }
   .devotional-privacy { padding:12px; }
+  .devotional-matrix-body { padding:13px; }
+  .devotional-matrix-counter { align-items:stretch;flex-direction:column;gap:9px; }
+  .devotional-matrix-counter input { width:100%; }
+  .devotional-matrix-actions .btn { justify-content:center; }
   .devotional-form-row { grid-template-columns:1fr; }
   .devotional-records-head { align-items:flex-start; }
   .devotional-record-actions { flex-wrap:wrap; }
