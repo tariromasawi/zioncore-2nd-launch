@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createDevotionalExport, createDevotionalRecord } from '@/lib/private-devotional';
+import {
+  SACRED_MATRIX_REPETITION_TARGET,
+  advanceSacredMatrixFlow,
+  createDevotionalExport,
+  createDevotionalRecord,
+  createSacredMatrixFlow,
+  restartSacredMatrixFlow,
+  setSacredMatrixRepetitionCount,
+  startSacredMatrixFlow,
+} from '@/lib/private-devotional';
 
 const validDraft = {
   title: 'A family blessing',
@@ -39,4 +48,38 @@ test('user-initiated export includes only supplied records and excludes shared c
   assert.equal(exported.storage, 'temporary-in-memory-session');
   assert.equal(exported.records.length, 1);
   assert.equal('ownerUid' in exported, false);
+});
+
+test('symbolic matrix flow is finite, user-initiated, and never touches auth or saved entries', () => {
+  const notStarted = createSacredMatrixFlow();
+  assert.throws(() => advanceSacredMatrixFlow(notStarted), /Begin the symbolic session first/);
+  assert.throws(() => setSacredMatrixRepetitionCount(notStarted, 1), /Start an active symbolic session/);
+
+  let flow = startSacredMatrixFlow(notStarted);
+  assert.equal(flow.stageId, 'intention');
+  flow = setSacredMatrixRepetitionCount(flow, SACRED_MATRIX_REPETITION_TARGET);
+  assert.equal(flow.completedRepetitions, 1200);
+
+  const stages = [flow.stageId];
+  while (flow.stageId !== 'complete') {
+    flow = advanceSacredMatrixFlow(flow);
+    stages.push(flow.stageId);
+  }
+  assert.deepEqual(stages, ['intention', 'opening', 'expansion', 'culmination', 'closing', 'complete']);
+  assert.throws(() => advanceSacredMatrixFlow(flow), /Restart the symbolic session/);
+  assert.throws(
+    () => setSacredMatrixRepetitionCount(flow, 0),
+    /Start an active symbolic session/,
+  );
+  assert.deepEqual(restartSacredMatrixFlow(), {
+    stageId: 'not-started',
+    completedRepetitions: 0,
+  });
+});
+
+test('symbolic prayer count rejects fractions, negative values, and values above the target', () => {
+  const active = startSacredMatrixFlow(createSacredMatrixFlow());
+  for (const invalidCount of [-1, 1.5, SACRED_MATRIX_REPETITION_TARGET + 1]) {
+    assert.throws(() => setSacredMatrixRepetitionCount(active, invalidCount), /whole number/);
+  }
 });
