@@ -16,6 +16,7 @@ import {
   type EncodedAcousticMessage,
 } from '@/lib/acoustic-message';
 import { createAudioPlaybackController } from '@/lib/audio-playback';
+import { createMicrophoneConstraints } from '@/lib/audio-capture-capabilities';
 import {
   PacketReplayWindow,
   PACKET_REPLAY_WINDOW_SIZE,
@@ -254,15 +255,21 @@ export default function MessagesPage() {
     let stream: MediaStream | null = null;
     let context: AudioContext | null = null;
     try {
+      context = new AudioContext();
+      void context.resume().catch(() => undefined);
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        audio: createMicrophoneConstraints(false),
       });
       if (request !== voiceRequestRef.current) {
         stream.getTracks().forEach(track => track.stop());
+        if (context.state !== 'closed') await context.close();
         return;
       }
-      context = new AudioContext();
       await context.resume();
+      if (context.state !== 'running') throw new Error('Browser audio is paused; stop and start again to resume microphone processing.');
+      if (!stream.getAudioTracks().length) {
+        throw new DOMException('The microphone returned no audio track.', 'NotFoundError');
+      }
       if (request !== voiceRequestRef.current) {
         stream.getTracks().forEach(track => track.stop());
         await context.close();
@@ -457,16 +464,22 @@ export default function MessagesPage() {
     let stream: MediaStream | null = null;
     let context: AudioContext | null = null;
     try {
+      context = new AudioContext();
+      void context.resume().catch(() => undefined);
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        audio: createMicrophoneConstraints(false),
       });
       if (request !== micRequestRef.current) {
         stream.getTracks().forEach(track => track.stop());
+        if (context.state !== 'closed') await context.close();
         return;
       }
       streamRef.current = stream;
-      context = new AudioContext();
       await context.resume();
+      if (context.state !== 'running') throw new Error('Browser audio is paused; stop and start again to resume microphone processing.');
+      if (!stream.getAudioTracks().length) {
+        throw new DOMException('The microphone returned no audio track.', 'NotFoundError');
+      }
       micContextRef.current = context;
       const source = context.createMediaStreamSource(stream);
       const processor = context.createScriptProcessor(4096, source.channelCount || 1, 1);

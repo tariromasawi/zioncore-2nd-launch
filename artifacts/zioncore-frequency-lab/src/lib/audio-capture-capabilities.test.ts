@@ -7,20 +7,40 @@ import {
   getAnalysisContextSampleRate,
   MAX_ANALYSIS_SAMPLE_RATE_HZ,
   observeAudioTrackLifecycle,
+  selectAudioAnalysisConnector,
 } from './audio-capture-capabilities';
 
-test('keeps standard microphone capture defaults and only requests high rate on user action', () => {
+test('prefers unprocessed microphone audio without requiring unsupported constraints', () => {
   assert.deepEqual(createMicrophoneConstraints(false), {
-    echoCancellation: false,
-    noiseSuppression: false,
-    autoGainControl: false,
+    echoCancellation: { ideal: false },
+    noiseSuppression: { ideal: false },
+    autoGainControl: { ideal: false },
   });
   assert.deepEqual(createMicrophoneConstraints(true), {
-    echoCancellation: false,
-    noiseSuppression: false,
-    autoGainControl: false,
+    echoCancellation: { ideal: false },
+    noiseSuppression: { ideal: false },
+    autoGainControl: { ideal: false },
     sampleRate: { ideal: MAX_ANALYSIS_SAMPLE_RATE_HZ },
   });
+});
+
+test('selects the available live microphone connector and keeps file analysis local', () => {
+  assert.equal(
+    selectAudioAnalysisConnector('live-microphone', { secureContext: true, mediaDevicesAvailable: true }),
+    'browser-microphone-web-audio',
+  );
+  assert.equal(
+    selectAudioAnalysisConnector('live-microphone', { secureContext: false, mediaDevicesAvailable: true }),
+    null,
+  );
+  assert.equal(
+    selectAudioAnalysisConnector('live-microphone', { secureContext: true, mediaDevicesAvailable: false }),
+    null,
+  );
+  assert.equal(
+    selectAudioAnalysisConnector('audio-file', { secureContext: false, mediaDevicesAvailable: false }),
+    'local-audio-file-analyzer',
+  );
 });
 
 test('uses the reported input rate up to ZionCore’s analysis ceiling', () => {

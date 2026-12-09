@@ -1,5 +1,19 @@
 export const MAX_ANALYSIS_SAMPLE_RATE_HZ = 192_000;
 
+export type AudioAnalysisSource = 'live-microphone' | 'audio-file';
+export type AudioAnalysisConnector =
+  | 'browser-microphone-web-audio'
+  | 'local-audio-file-analyzer';
+
+export function selectAudioAnalysisConnector(
+  source: AudioAnalysisSource,
+  availability: { secureContext: boolean; mediaDevicesAvailable: boolean },
+): AudioAnalysisConnector | null {
+  if (source === 'audio-file') return 'local-audio-file-analyzer';
+  if (!availability.secureContext || !availability.mediaDevicesAvailable) return null;
+  return 'browser-microphone-web-audio';
+}
+
 export interface AudioTrackLifecycleHandlers {
   onMute: () => void;
   onUnmute: () => void;
@@ -39,9 +53,9 @@ export function getMicrophoneStartErrorMessage(cause: unknown): string {
 
 export function createMicrophoneConstraints(requestHighBand: boolean): MediaTrackConstraints {
   return {
-    echoCancellation: false,
-    noiseSuppression: false,
-    autoGainControl: false,
+    echoCancellation: { ideal: false },
+    noiseSuppression: { ideal: false },
+    autoGainControl: { ideal: false },
     ...(requestHighBand
       ? { sampleRate: { ideal: MAX_ANALYSIS_SAMPLE_RATE_HZ } }
       : {}),

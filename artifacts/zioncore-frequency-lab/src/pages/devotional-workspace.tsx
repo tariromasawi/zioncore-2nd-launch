@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { BookOpen, Download, Heart, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, Heart, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import {
   DEVOTIONAL_INTENTIONS,
   DEVOTIONAL_RECORD_TYPES,
+  SACRED_MATRIX_REPETITION_TARGET,
+  SACRED_MATRIX_STAGES,
+  advanceSacredMatrixFlow,
   createDevotionalExport,
   createDevotionalRecord,
+  createSacredMatrixFlow,
   devotionalDraftSchema,
+  restartSacredMatrixFlow,
+  setSacredMatrixRepetitionCount,
+  startSacredMatrixFlow,
   type DevotionalDraft,
   type DevotionalRecord,
+  type SacredMatrixFlow,
 } from '@/lib/private-devotional';
 import { downloadFile } from '@/lib/observations';
 import {
@@ -51,6 +59,9 @@ export default function DevotionalWorkspacePage() {
   const [records, setRecords] = useState<DevotionalRecord[]>([]);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [matrixFlow, setMatrixFlow] = useState<SacredMatrixFlow>(createSacredMatrixFlow);
+  const [matrixStatus, setMatrixStatus] = useState('');
+  const [matrixError, setMatrixError] = useState('');
   const form = useForm<DevotionalDraft>({
     resolver: zodResolver(devotionalDraftSchema),
     defaultValues: {
@@ -111,6 +122,58 @@ export default function DevotionalWorkspacePage() {
     setStatus('All entries were cleared from this page session.');
   };
 
+  const beginMatrixFlow = () => {
+    try {
+      setMatrixFlow(startSacredMatrixFlow(matrixFlow));
+      setMatrixError('');
+      setMatrixStatus('Symbolic reflection started. Your entries and sign-in state are unchanged.');
+    } catch (cause) {
+      setMatrixError(cause instanceof Error ? cause.message : 'The reflection could not be started.');
+      setMatrixStatus('');
+    }
+  };
+
+  const continueMatrixFlow = () => {
+    try {
+      const next = advanceSacredMatrixFlow(matrixFlow);
+      setMatrixFlow(next);
+      setMatrixError('');
+      setMatrixStatus(next.stageId === 'complete'
+        ? 'Reflection complete. No account, security, or external connection was changed.'
+        : 'Stage advanced in this page session.');
+    } catch (cause) {
+      setMatrixError(cause instanceof Error ? cause.message : 'The reflection could not continue.');
+      setMatrixStatus('');
+    }
+  };
+
+  const updateMatrixRepetitions = (value: string) => {
+    try {
+      setMatrixFlow(setSacredMatrixRepetitionCount(matrixFlow, Number(value)));
+      setMatrixError('');
+      setMatrixStatus('Manual count updated. ZionCore does not recite or play the prayer automatically.');
+    } catch (cause) {
+      setMatrixError(cause instanceof Error ? cause.message : 'The count could not be updated.');
+      setMatrixStatus('');
+    }
+  };
+
+  const restartMatrixFlow = () => {
+    if (matrixFlow.stageId === 'not-started') return;
+    if (!window.confirm('Restart only this temporary symbolic sequence and its counter? Devotional entries and sign-in remain unchanged.')) return;
+    setMatrixFlow(restartSacredMatrixFlow());
+    setMatrixError('');
+    setMatrixStatus('Only the temporary symbolic sequence and its count were reset.');
+  };
+
+  const activeMatrixStage = SACRED_MATRIX_STAGES.find(stage => stage.id === matrixFlow.stageId);
+  const matrixStageIndex = activeMatrixStage
+    ? SACRED_MATRIX_STAGES.findIndex(stage => stage.id === activeMatrixStage.id)
+    : -1;
+  const matrixProgress = Math.round(
+    (matrixFlow.completedRepetitions / SACRED_MATRIX_REPETITION_TARGET) * 100,
+  );
+
   return (
     <main id="main-content" className="page-wrap devotional-page" tabIndex={-1}>
       <header className="devotional-hero">
@@ -138,6 +201,99 @@ export default function DevotionalWorkspacePage() {
           </p>
         </div>
       </aside>
+
+      <section className="panel devotional-matrix" aria-labelledby="devotional-matrix-title" data-testid="panel-sacred-matrix">
+        <div className="panel-head devotional-matrix-head">
+          <span className="panel-title" id="devotional-matrix-title">Sacred Matrix reflection</span>
+          <span className="devotional-matrix-declaration">MWARI NDI MWARI</span>
+        </div>
+        <div className="devotional-matrix-body">
+          <p className="devotional-matrix-intro">
+            An optional, user-led symbolic practice: <strong>7 · 9 · 3 → 77 · 99 · 33 → 777 · 999 · 333 → ∞</strong>.
+            These are devotional symbols, not measured frequencies, app security controls, or guarantees of protection
+            or an external response. Nothing is sent to AI, Firebase, or an output device.
+          </p>
+          <div className="devotional-matrix-stage" aria-live="polite" data-testid="status-matrix-stage">
+            {activeMatrixStage ? (
+              <>
+                <span className="devotional-matrix-step">Step {matrixStageIndex + 1} of {SACRED_MATRIX_STAGES.length}</span>
+                <h2>{activeMatrixStage.label}</h2>
+                {activeMatrixStage.sequence && <p className="devotional-matrix-sequence">{activeMatrixStage.sequence}</p>}
+                {activeMatrixStage.id === 'intention' && <p>Choose a personal intention in your own words; no names or intentions are prefilled.</p>}
+                {activeMatrixStage.id === 'closing' && <p>The infinity symbol is an aspiration for reflection, not an infinite loop or background process.</p>}
+              </>
+            ) : matrixFlow.stageId === 'complete' ? (
+              <>
+                <span className="devotional-matrix-step">Session complete</span>
+                <h2>Close with your own meaning</h2>
+                <p>The sequence is finished. Any interpretation remains yours; no divine directive is generated or verified.</p>
+              </>
+            ) : (
+              <>
+                <span className="devotional-matrix-step">Optional local practice</span>
+                <h2>Begin when you are ready</h2>
+                <p>This guided sequence stays in this page’s memory and does not alter sign-in, tokens, saved entries, or security settings.</p>
+              </>
+            )}
+          </div>
+
+          <div className="devotional-matrix-counter">
+            <div>
+              <label htmlFor="matrix-repetition-count">Optional prayer repetitions, recorded manually</label>
+              <p>Target: {SACRED_MATRIX_REPETITION_TARGET.toLocaleString()}. This tracker does not generate speech or playback.</p>
+            </div>
+            <input
+              id="matrix-repetition-count"
+              type="number"
+              min={0}
+              max={SACRED_MATRIX_REPETITION_TARGET}
+              step={1}
+              value={matrixFlow.completedRepetitions}
+              disabled={matrixFlow.stageId === 'not-started' || matrixFlow.stageId === 'complete'}
+              onChange={event => updateMatrixRepetitions(event.target.value)}
+              aria-describedby="matrix-counter-help"
+              data-testid="input-matrix-repetitions"
+            />
+          </div>
+          <div
+            className="devotional-matrix-progress"
+            role="progressbar"
+            aria-label="Self-reported prayer repetitions"
+            aria-valuemin={0}
+            aria-valuemax={SACRED_MATRIX_REPETITION_TARGET}
+            aria-valuenow={matrixFlow.completedRepetitions}
+            data-testid="progress-matrix-repetitions"
+          >
+            <span style={{ width: `${matrixProgress}%` }} />
+          </div>
+          <p className="devotional-matrix-help" id="matrix-counter-help">
+            {matrixFlow.completedRepetitions.toLocaleString()} / {SACRED_MATRIX_REPETITION_TARGET.toLocaleString()} self-reported
+          </p>
+          {matrixError && <p className="devotional-message is-error" role="alert" data-testid="status-matrix-error">{matrixError}</p>}
+          {matrixStatus && <p className="devotional-message" role="status" data-testid="status-matrix">{matrixStatus}</p>}
+
+          <div className="devotional-matrix-actions">
+            {matrixFlow.stageId === 'not-started' ? (
+              <button className="btn btn-primary" type="button" onClick={beginMatrixFlow} data-testid="button-matrix-start">
+                <Heart size={14} aria-hidden="true" /> Begin reflection
+              </button>
+            ) : matrixFlow.stageId === 'complete' ? (
+              <button className="btn btn-subtle" type="button" onClick={restartMatrixFlow} data-testid="button-matrix-restart">
+                <RefreshCw size={14} aria-hidden="true" /> Restart sequence
+              </button>
+            ) : (
+              <>
+                <button className="btn btn-primary" type="button" onClick={continueMatrixFlow} data-testid="button-matrix-continue">
+                  Continue <ArrowRight size={14} aria-hidden="true" />
+                </button>
+                <button className="btn btn-subtle" type="button" onClick={restartMatrixFlow} data-testid="button-matrix-restart">
+                  <RefreshCw size={14} aria-hidden="true" /> Restart sequence
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="devotional-grid">
         <section className="panel devotional-compose" aria-labelledby="devotional-compose-title">
