@@ -46,13 +46,15 @@ import { canShowAdminLink } from '@/lib/admin-access';
 import { MISSION_ANONYMOUS_SCOPE } from '@/lib/research-missions';
 import type { SignupMethod } from '@/lib/project-analytics';
 import {
-  createMicrophoneConstraints,
   formatCaptureRateSummary,
   getMicrophoneStartErrorMessage,
   getAnalysisContextSampleRate,
   MAX_ANALYSIS_SAMPLE_RATE_HZ,
   observeAudioTrackLifecycle,
+  selectAudioAnalysisConnector,
 } from '@/lib/audio-capture-capabilities';
+import { BROWSER_MICROPHONE_INSTRUMENT_ID, instrumentRegistry } from '@/lib/hardware-instruments';
+import { acquireCurrentInstrument } from '@/lib/live-lab';
 import { getRecordingFileExtension } from '@/lib/audio-recorder';
 import { useLocalAudioRecorder } from '@/hooks/use-local-audio-recorder';
 import {
@@ -324,28 +326,54 @@ function useLabEngine(fftSize: number, requestHighBandInput: boolean) {
     spectrogramRevisionRef.current = 0;
     temporalSamplesRef.current = [];
     const requestId = ++requestIdRef.current;
-    if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === 'undefined') {
-      setError('This browser does not support microphone capture with Web Audio. Try a recent browser on a secure connection.');
+    const connector = selectAudioAnalysisConnector('live-microphone', {
+      secureContext: typeof window !== 'undefined' && window.isSecureContext,
+      mediaDevicesAvailable: Boolean(navigator.mediaDevices?.getUserMedia),
+    });
+    const microphoneAdapter = connector === 'browser-microphone-web-audio'
+      ? instrumentRegistry.get(BROWSER_MICROPHONE_INSTRUMENT_ID)
+      : undefined;
+    if (!connector || !microphoneAdapter || typeof AudioContext === 'undefined') {
+      setError(typeof window !== 'undefined' && !window.isSecureContext
+        ? 'Microphone capture requires HTTPS or localhost. Open the secure app URL and try again.'
+        : 'This browser does not expose a usable microphone and Web Audio input.');
       setStatus('Microphone capture is unavailable.');
       return;
     }
-    setStatus('Waiting for microphone permission…');
+    setStatus('Connecting the browser-selected microphone. Waiting for microphone permission…');
     setStarting(true);
+    let context: AudioContext;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: createMicrophoneConstraints(requestHighBandInput),
-      });
-      if (requestId !== requestIdRef.current) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
+      try {
+        context = requestHighBandInput
+          ? new AudioContext({ sampleRate: MAX_ANALYSIS_SAMPLE_RATE_HZ })
+          : new AudioContext();
+      } catch {
+        context = new AudioContext();
       }
+      contextRef.current = context;
+      // Start while the Start button's user gesture is still active; iOS Safari may
+      // otherwise create a suspended context after the permission prompt resolves.
+      void context.resume().catch(() => undefined);
+      const lease = await acquireCurrentInstrument(
+        microphoneAdapter,
+        () => requestId === requestIdRef.current,
+        { requestHighBand: requestHighBandInput },
+      );
+      if (!lease) return;
+      const stream = lease.handle as MediaStream;
       streamRef.current = stream;
       const audioTrack = stream.getAudioTracks()[0];
+      if (!audioTrack) {
+        stream.getTracks().forEach(track => track.stop());
+        throw new DOMException('The selected microphone returned no audio track.', 'NotFoundError');
+      }
       if (audioTrack) {
         trackLifecycleCleanupRef.current?.();
         trackLifecycleCleanupRef.current = observeAudioTrackLifecycle(audioTrack, {
           onMute: () => {
             if (requestId === requestIdRef.current) {
+              setAnalysisPaused(true);
               setStatus('Microphone input is temporarily unavailable. ZionCore is waiting for the device or browser to resume it.');
               void localRecorder.stopLocalRecording('Microphone input was interrupted; the partial local recording was saved on this device.');
             }
@@ -371,16 +399,6 @@ function useLabEngine(fftSize: number, requestHighBandInput: boolean) {
         }
       }
       const reportedInputRate = audioTrack?.getSettings?.().sampleRate;
-      const contextSampleRate = getAnalysisContextSampleRate(reportedInputRate);
-      let context: AudioContext;
-      try {
-        context = contextSampleRate
-          ? new AudioContext({ sampleRate: contextSampleRate })
-          : new AudioContext();
-      } catch {
-        context = new AudioContext();
-      }
-      contextRef.current = context;
       const onContextStateChange = () => {
         if (requestId !== requestIdRef.current) return;
         const state = context.state as string;
@@ -426,21 +444,51 @@ function useLabEngine(fftSize: number, requestHighBandInput: boolean) {
       analyser.maxDecibels = -20;
       analyser.smoothingTimeConstant = 0.32;
       source.connect(analyser);
+      const silentOutput = context.createGain();
+      silentOutput.gain.value = 0;
+      analyser.connect(silentOutput);
+      silentOutput.connect(context.destination);
       const bins = new Uint8Array(analyser.frequencyBinCount);
       const time = new Float32Array(analyser.fftSize);
       startRef.current = performance.now();
       setStarting(false);
       setRunning(true);
-      const highBandNote = requestHighBandInput && context.sampleRate <= 48_000
+      const usableReportedInputRate = getAnalysisContextSampleRate(reportedInputRate);
+      const highBandNote = requestHighBandInput && (usableReportedInputRate == null || usableReportedInputRate <= 48_000)
         ? ' This input path did not provide a high-band sample rate; use a compatible high-rate WAV for ultrasound-range analysis.'
         : '';
-      captureStatusRef.current = `${formatCaptureRateSummary(reportedInputRate, context.sampleRate)} Microphone response is device-dependent.${highBandNote}`;
-      setStatus(captureStatusRef.current);
+      const inputLabel = audioTrack.label.trim() || 'browser / operating-system default input';
+      const settings = audioTrack.getSettings?.();
+      const processingSettings = [
+        settings?.echoCancellation ? 'echo cancellation' : '',
+        settings?.noiseSuppression ? 'noise suppression' : '',
+        settings?.autoGainControl ? 'automatic gain control' : '',
+      ].filter(Boolean);
+      const processingNote = processingSettings.length
+        ? ` Browser processing reported: ${processingSettings.join(', ')}.`
+        : '';
+      const audioContextNote = context.state === 'running'
+        ? ''
+        : ' Browser audio is paused; tap Resume analysis to read the input.';
+      const connectorLabel = connector === 'browser-microphone-web-audio'
+        ? 'browser microphone + Web Audio analyser'
+        : 'local audio-file analyzer';
+      captureStatusRef.current = `Selected connector: ${connectorLabel}. Input: ${inputLabel}. The browser/OS supplies the default microphone. ${formatCaptureRateSummary(reportedInputRate, context.sampleRate)} Microphone response is device-dependent.${processingNote}${highBandNote}`;
+      const inputUnavailable = audioTrack.muted || audioTrack.readyState !== 'live';
+      const inputStatusNote = inputUnavailable
+        ? ' Microphone input is muted or ended; waiting for it to become available.'
+        : audioContextNote;
+      setAnalysisPaused(context.state !== 'running' || inputUnavailable);
+      setStatus(`${captureStatusRef.current}${inputStatusNote}`);
       if (saveLocalCopy) {
         localRecorder.startLocalRecording(stream, reportedInputRate, context.sampleRate);
       }
       const tick = () => {
         if (!contextRef.current) return;
+        if (context.state !== 'running' || audioTrack.muted || audioTrack.readyState !== 'live') {
+          frameRef.current = requestAnimationFrame(tick);
+          return;
+        }
         const now = performance.now();
         if (now - lastUiUpdateRef.current >= 100) {
           lastUiUpdateRef.current = now;
@@ -1464,7 +1512,7 @@ function LabPage() {
       </Suspense>
       <div className="live-grid" id="capture">
         <section className="panel" aria-label="Live spectrum">
-          <div className="panel-head"><span className="panel-title">Frequency spectrum</span><span className="live-badge" data-testid="status-capture"><i className={`live-dot ${engine.running ? 'on' : ''}`} />{engine.running ? 'Live capture' : 'Standby'}</span></div>
+          <div className="panel-head"><span className="panel-title">Frequency spectrum</span><span className="live-badge" data-testid="status-capture"><i className={`live-dot ${engine.running && !engine.analysisPaused ? 'on' : ''}`} />{engine.running ? engine.analysisPaused ? 'Input connected · paused' : 'Live capture' : 'Standby'}</span></div>
           <div className="chart-wrap"><Spectrum bins={engine.reading?.bins ?? null} fftSize={engine.reading?.fftSize ?? fftSize} /><div className="chart-legend"><span>0 Hz</span><span>Amplitude · relative</span><span>{engine.reading ? `${Math.round(engine.reading.sampleRate / 2 / 1000)} kHz` : 'Nyquist'}</span></div></div>
           <div className="zc-signal-visuals">
             <div className="zc-visual-heading">
@@ -1501,6 +1549,7 @@ function LabPage() {
               </button>
             </div>
             <p className="permission-note">This asks the browser-selected microphone for up to {MAX_ANALYSIS_SAMPLE_RATE_HZ.toLocaleString()} Hz; the browser and receiver may negotiate less. The measured sample rate and Nyquist limit appear after capture. A high sample rate alone cannot confirm the microphone’s physical response or calibration.</p>
+            <p className="permission-note">On Start, ZionCore selects the registered browser microphone + Web Audio connector; the browser/OS supplies its default input. The active input label is shown after permission and hardware identifiers are not saved.</p>
             <label className="permission-note" htmlFor="save-local-recording" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
               <input
                 id="save-local-recording"

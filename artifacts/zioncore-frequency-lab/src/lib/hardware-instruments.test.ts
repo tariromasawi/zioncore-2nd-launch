@@ -6,6 +6,7 @@ import {
   developmentToneSimulator,
   instrumentRegistry,
 } from '@/lib/hardware-instruments';
+import { MAX_ANALYSIS_SAMPLE_RATE_HZ } from '@/lib/audio-capture-capabilities';
 
 test('the browser microphone is registered as live and explicitly uncalibrated', () => {
   const descriptor = instrumentRegistry.get(browserMicrophoneInstrument.descriptor.id)?.descriptor;
@@ -102,13 +103,51 @@ test('microphone acquisition records negotiated settings and releases the user-g
     assert.equal(lease.calibration.status, 'uncalibrated');
     assert.equal(Number.isNaN(Date.parse(lease.acquiredAt)), false);
     assert.deepEqual(requestedConstraints?.audio, {
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
+      echoCancellation: { ideal: false },
+      noiseSuppression: { ideal: false },
+      autoGainControl: { ideal: false },
     });
 
     await browserMicrophoneInstrument.release(lease);
     assert.equal(stoppedTracks, 1);
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
+    else Reflect.deleteProperty(globalThis, 'navigator');
+  }
+});
+
+test('microphone connector requests high-band sampling only when selected by the user', async () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  let requestedConstraints: MediaStreamConstraints | undefined;
+  const track = {
+    getSettings: () => ({ sampleRate: 48_000, channelCount: 1 }),
+    stop: () => undefined,
+  } as unknown as MediaStreamTrack;
+  const stream = {
+    getAudioTracks: () => [track],
+    getTracks: () => [track],
+  } as unknown as MediaStream;
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      mediaDevices: {
+        getUserMedia: async (constraints: MediaStreamConstraints) => {
+          requestedConstraints = constraints;
+          return stream;
+        },
+      },
+    } as unknown as Navigator,
+  });
+
+  try {
+    const lease = await browserMicrophoneInstrument.acquire({ requestHighBand: true });
+    assert.deepEqual(requestedConstraints?.audio, {
+      echoCancellation: { ideal: false },
+      noiseSuppression: { ideal: false },
+      autoGainControl: { ideal: false },
+      sampleRate: { ideal: MAX_ANALYSIS_SAMPLE_RATE_HZ },
+    });
+    await browserMicrophoneInstrument.release(lease);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
     else Reflect.deleteProperty(globalThis, 'navigator');

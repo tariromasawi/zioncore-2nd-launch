@@ -1,4 +1,5 @@
 import type { CIGModality } from '@/lib/research-grid';
+import { createMicrophoneConstraints } from '@/lib/audio-capture-capabilities';
 
 const BUILD_ENVIRONMENT: 'development' | 'production' =
   typeof import.meta.env !== 'undefined' && import.meta.env.DEV ? 'development' : 'production';
@@ -67,10 +68,14 @@ export type InstrumentLease = {
   };
 };
 
+export type InstrumentAcquireOptions = {
+  requestHighBand?: boolean;
+};
+
 export interface InstrumentAdapter {
   descriptor: InstrumentDescriptor;
   discover(): Promise<InstrumentDiscovery>;
-  acquire(): Promise<InstrumentLease>;
+  acquire(options?: InstrumentAcquireOptions): Promise<InstrumentLease>;
   release(lease: InstrumentLease): Promise<void>;
 }
 
@@ -218,7 +223,7 @@ export const browserMicrophoneInstrument: InstrumentAdapter = {
     };
   },
 
-  async acquire() {
+  async acquire(options: InstrumentAcquireOptions = {}) {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       throw new Error('This browser does not support microphone capture.');
     }
@@ -226,11 +231,7 @@ export const browserMicrophoneInstrument: InstrumentAdapter = {
       throw new Error('Microphone capture requires a secure browser context.');
     }
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-      },
+      audio: createMicrophoneConstraints(Boolean(options.requestHighBand)),
     });
     const settings = stream.getAudioTracks()[0]?.getSettings();
     const acquiredAt = new Date().toISOString();

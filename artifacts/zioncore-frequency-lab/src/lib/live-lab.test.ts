@@ -83,7 +83,11 @@ test('explicit microphone acquisition requests audio only and release stops ever
   const fixture = fakeStream();
   await withMicrophone(async constraints => {
     assert.deepEqual(constraints, {
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      audio: {
+        echoCancellation: { ideal: false },
+        noiseSuppression: { ideal: false },
+        autoGainControl: { ideal: false },
+      },
     });
     return fixture.stream;
   }, async () => {
@@ -93,6 +97,27 @@ test('explicit microphone acquisition requests audio only and release stops ever
     assert.equal(fixture.stopped(), 0);
     await browserMicrophoneInstrument.release(lease);
     assert.equal(fixture.stopped(), 2);
+  });
+});
+
+test('selected microphone connector receives the requested high-band option', async () => {
+  const fixture = fakeStream();
+  await withMicrophone(async constraints => {
+    assert.deepEqual(constraints.audio, {
+      echoCancellation: { ideal: false },
+      noiseSuppression: { ideal: false },
+      autoGainControl: { ideal: false },
+      sampleRate: { ideal: 192_000 },
+    });
+    return fixture.stream;
+  }, async () => {
+    const lease = await acquireCurrentInstrument(
+      browserMicrophoneInstrument,
+      () => true,
+      { requestHighBand: true },
+    );
+    assert.ok(lease);
+    await browserMicrophoneInstrument.release(lease);
   });
 });
 

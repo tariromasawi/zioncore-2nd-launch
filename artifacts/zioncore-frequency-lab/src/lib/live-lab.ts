@@ -1,4 +1,4 @@
-import type { InstrumentAdapter } from '@/lib/hardware-instruments';
+import type { InstrumentAcquireOptions, InstrumentAdapter } from '@/lib/hardware-instruments';
 
 export type Reading = {
   source: 'microphone' | 'audio-file';
@@ -80,8 +80,9 @@ export function analyseLabFrame(bins: Uint8Array, time: Float32Array, sampleRate
 export async function acquireCurrentInstrument(
   adapter: InstrumentAdapter,
   isCurrent: () => boolean,
+  options?: InstrumentAcquireOptions,
 ) {
-  const lease = await adapter.acquire();
+  const lease = await adapter.acquire(options);
   if (!isCurrent()) {
     await adapter.release(lease);
     return null;

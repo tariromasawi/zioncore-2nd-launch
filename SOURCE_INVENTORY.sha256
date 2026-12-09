@@ -14,6 +14,7 @@
 059dc21ae655c58adcc6003257bddcf44865494caf5be05fb5eff4e9bf6a83cc  artifacts/zioncore-frequency-lab/src/integration/signal-card-fixtures.ts
 05de44a989d9125dadb0ae364240aa1b65079abbf88380d7e8a89deda48d4092  artifacts/zioncore-frequency-lab/src/pages/bioacoustic-library.tsx
 0614d30bc09962466c96b258b78108faca73a5eb4ceafb5114efaeafd7b4f0d3  artifacts/api-server/src/lib/ai-provider-router.ts
+06207892f8602b97ea93be24c1c232ccb2657c516a6dd11a5f877b06ef593813  artifacts/zioncore-frequency-lab/src/App.tsx
 069f309d7ee3ab085f784e0904e1a6fa2eb35e8b09d1c1d716906dc6bc9df931  artifacts/zioncore-frequency-lab/src/lib/protocol-prototype.ts
 07009861b2ba8decccb4e9d78d743cb7273bd91915231b5eb1463b296efca13e  lib/api-zod/package.json
 07ece529acb5142d2cead7636255ed9b7620fda060d0eeb4136e44ced491e750  artifacts/api-server/src/lib/stripe-webhook.test.ts
@@ -65,7 +66,6 @@
 1b3c18660d60e764e681441d0dafbff8df6874999996dedc16f93ce5498697d0  artifacts/zioncore-frequency-lab/src/lib/ai-provider-inventory.test.ts
 1b8bef7c1ed7d03ca06f2b848292d153b5c68eb5beb3b73ed5b3f60bba86377b  artifacts/api-server/src/routes/ai-audio-interpretation.ts
 1c66d3f510a07af0fb0448d06e1640e854e441669714fa060c8bdbae42fb3634  docs/ZIONCORE-2ND-EXECUTION-MATRIX.md
-1ca91528a99eba68c2775b7f77dd4ced4552870d05ecaa6f79683475731cf13e  artifacts/zioncore-frequency-lab/src/lib/audio-capture-capabilities.ts
 1cdd1e62797356fe62f61f5521fcf0da8e3570b1120868ccca2b48370157fe46  artifacts/zioncore-frequency-lab/src/components/ui/calendar.tsx
 1d35e773cd536dcb75a4239761e78fcf022a80bb37b4f86595f6bdf80df53b46  artifacts/zioncore-frequency-lab/src/components/experiment-design-panel.css
 1dae733025d3fee52c0f80f73aa27f6bcde47a6fada20f2b37f534af2841b841  artifacts/api-server/src/middlewares/firebase-identity.test.ts
@@ -110,7 +110,6 @@
 2b53a3a2f6e3b8b06b2a5b8db61df7f28e03f0e2e32df45997914c7aeab5addd  artifacts/zioncore-frequency-lab/public/online-tone-generator/index.html
 2bb548a3eea872f6b89a8cc5d2833a84529f02e16890ada72ea854125dbe2552  artifacts/api-server/src/lib/ai-provider-clients.ts
 2cf1fe298061f9a4ede4a60fa1f45ec2a3b9f29f05b465070746d24cc9ddd051  artifacts/api-server/src/lib/credit-ledger.test.ts
-2d2c2fa50a4d0e16311eb226bf61fa60a5a9d56e1fbc25b0ee2a47421d9edf84  artifacts/zioncore-frequency-lab/src/lib/hardware-instruments.ts
 2d3046408fcab84b5143804be7b1e91dfc7f897aa42f38e2bc3f5ecbb5220def  lib/api-zod/src/generated/types/audioInterpretationInput.ts
 2dd82534d7f485ac6a75ba958bd5026cb5e8eb9682e0a3a3eb851d0ddeabe5b9  docs/ZIONCORE-DEVOTIONAL-MATRIX.md
 2dfaa6f6168f618e0e6deff048c17e4f5f73d59325bd935d471905ae6773585c  tsconfig.base.json
@@ -128,7 +127,6 @@
 334be5a245c75ec50d5825ae4f1f8c955ba1e1ad0fde5562873433acce2aa2c1  lib/integrations-openai-ai-server/src/index.ts
 335e736cdf4b9892c4efbf8c6d6783e24a17ee07e8e0eb6c02015473c6a92044  artifacts/zioncore-frequency-lab/src/lib/device-adapters.ts
 3403b6e9eff18581259a6cf4affb77624cfb2df73fbdef4a5c14b85ed1cbce74  artifacts/api-server/src/lib/task-pricing.test.ts
-357d56c545b69b18a067c2ccb82fd837f03ec333fa72d5cc351c93059b9497b5  artifacts/zioncore-frequency-lab/src/lib/audio-capture-capabilities.test.ts
 35fbf1391b00131bc4bfe53a6476a45e28c4c43a073de711f05f1fa781ddf40f  artifacts/zioncore-frequency-lab/src/lib/membership-model.ts
 3711abab8642e029f5687a127da9b2947594dfc5b93f31c07b719f356a829584  artifacts/api-server/src/lib/ai-audio-input.ts
 371a3ba423c8ef4caf19a4d8d9a5aaee0b4b00ff7a134517cbefe2b063c8d7d5  artifacts/api-server/src/routes/index.ts
@@ -154,6 +152,7 @@
 3f3957279401944285a58d05676a26be100e20a00114ef7cb3acb4ad4ae016f2  artifacts/zioncore-frequency-lab/src/components/owner-dashboard.tsx
 3f80d2f23ac072a97059e9348b2835abedb06c5dae12c9f2c10c00087d3a5857  artifacts/api-server/STRIPE_SETUP.md
 3f9f91cfaab18f9fc79d8012132a12b1c68f95ac333084bd0e291cf706c5bc67  ZIONCORE_PHASE_96_ACCEPTANCE.md
+3ff20972e92197bb775230b2e6efe8390bcf8230253bdef0048a3cd6a8cc1b0b  artifacts/zioncore-frequency-lab/src/lib/hardware-instruments.ts
 4065e84c43bb73c18af423c854a3928b118608802452f505a52ff3c41dc35e6b  lib/api-zod/src/generated/types/analysisMeasurementCaptureSource.ts
 409f4bb84fcc8d1b45472f2fdea20b8a33544da05bdc36ae31df0f064056bf35  artifacts/zioncore-frequency-lab/src/lib/ai-analysis.test.ts
 409fab9bc359fd17606fd0efccae8a057838b0826fe0fc9e5317d3be601185a6  artifacts/api-server/OPERATIONS_RECOVERY_RUNBOOK.md
@@ -171,6 +170,7 @@
 4457e6cfdc38eda9844d809858179bb8b8219e13cc3ab7e6f958d6bc9e905f2a  artifacts/zioncore-frequency-lab/src/components/device-connection-center.tsx
 4458ea392b32f439cd4c64b9593846f339370fa1295c04f9003f05c1f3386689  artifacts/zioncore-frequency-lab/src/components/ui/spinner.tsx
 44b4de47f806eec0e3de5130f0399e83700eaf0bc8deb47af5ffda2bb11eb3f1  artifacts/zioncore-frequency-lab/src/components/ui/breadcrumb.tsx
+45484105ff198cfc7c7c2f983bfe93d40e882af6c4a7e659470b0d1363e7f249  artifacts/zioncore-frequency-lab/src/components/messages-page.tsx
 459c09e0be1c1e28c794ee70e838f55d0c3d225fa6614fe2d4182a86fbf5e115  lib/db/src/schema/index.ts
 45dd9b6272b4848f8ef01f0a270503fa7edfdaac95db5c90c097f0fdba572284  artifacts/api-server/src/lib/ai-interpretation-pricing.test.ts
 46a3890a38df4fa8292fdbd27d767f004051a68106d8d081d809aad57e2fe28b  artifacts/zioncore-frequency-lab/firebase.json
@@ -188,6 +188,7 @@
 4b4335103ef7249372e8b2569a8aeed6c77b1f38b7ea66a44927aeccfaec0b5d  artifacts/zioncore-frequency-lab/src/components/resonance-library.css
 4c1ec92adbaff7b77e60746d404b45afb5c5a287d5d1f5815cf11e12b6642f3a  research/zioncore-reliability-hardening.md
 4d789bb224d9713b9073328e16b463835fbeaf58bd29d600710c63aa3b39ed8e  docs/ZIONCORE-2ND-RELEASE-READINESS.md
+4dca6c7a861e5c0e1138133c2ed2fb2cf8a09d8a977015d2f5c3c7eac2fd2735  artifacts/zioncore-frequency-lab/src/lib/live-lab.test.ts
 4e12c6be8b307b7233808642b4486b930440a4e9df74dec257b38bdfe5258170  artifacts/zioncore-frequency-lab/src/lib/listening-dossier.test.ts
 4e5876b9c99d0c0cce9b15de4e12b633aa917dcedc877b1009add4c3df61c37a  pnpm-lock.yaml
 4ff438480fd25c0bbfb900f403bb0328427a273defdf3d5eefd330168df00f7e  artifacts/api-server/src/lib/owner-access.test.ts
@@ -200,6 +201,7 @@
 5257d6112bb11029ed12ae13fbe4fa97c18b2da6cd94163e86a81c1d2d1772f1  artifacts/zioncore-frequency-lab/src/lib/dashboard-states.test.ts
 52fe15bcff610ba2c3d3c842bd203d93cd7c9c6180465c05e603feb698abee9a  artifacts/zioncore-frequency-lab/src/lib/signal-analysis.test.ts
 53cfdffd9829c4da355cc7ed443a17a95286763f40130601542ff7193a0a82b4  artifacts/zioncore-frequency-lab/src/components/engine-monitor.tsx
+550f99270e981ac9fdad3d284b173d1ffee0df3a2f264c933d5860b775b344c7  artifacts/zioncore-frequency-lab/src/lib/hardware-instruments.test.ts
 57862221556f24a1accd28b283876930c403ad7c86b79d87cfb5c9c200ba6258  lib/db/drizzle.config.ts
 57c0cce839fbdec611e4b9f94b35cf1eb4f4b1a255cab1c10e9eccc01f951683  artifacts/zioncore-frequency-lab/src/lib/research-grid.test.ts
 5800d2099224ef90892e8c1d972d2a0964391c33cd43d7f5c6abf5cd42e023e1  artifacts/zioncore-frequency-lab/src/components/ui/toggle.tsx
@@ -236,6 +238,7 @@
 636dea76ed898c62e56d6657ed97bb3edc85feb0ea8256b5198849d5c6cf462a  scripts/tsconfig.json
 63fb699771afe60c5073ed50e1a042d7d7f21eefd12d15bcb750cf3230985011  artifacts/zioncore-frequency-lab/src/components/ui/textarea.tsx
 6420ae37498410e37893b0e53bf4e3fc08ad3008c7aa2923b91752f46c3e0612  artifacts/zioncore-frequency-lab/src/components/bioacoustic-playback-planner.tsx
+64c914f56c01dc2ef3585ed00ba32f12355a0d1474b1a81f02347c4a63632cf9  docs/ZIONCORE-MICROPHONE-CAPTURE.md
 6672a1e03b79fe8889f29972cb8661d2372cc401ee2b8f9f20110162857b8d2a  artifacts/zioncore-frequency-lab/src/lib/admin-access.test.ts
 66b39bd32337add40efa39262f87f6134055097bfa2bec6c1da177b2e7f2e800  artifacts/api-server/src/routes/billing.ts
 67648e9ae7e04d3bc0b30172632d6264ba37a49f696212d08e748dea54b5075a  artifacts/zioncore-frequency-lab/src/lib/project-analytics.ts
@@ -261,7 +264,6 @@
 6ccde9bc7eb323497341ebfe9b26ce2f18c8daad8cebf2f1b7ad068a260aadc8  artifacts/zioncore-frequency-lab/src/components/navigation-effects.tsx
 6cf696494441a24c88b23db78e5e1f8c42658fe314c25817cb8d390b9235df98  artifacts/zioncore-frequency-lab/src/components/matrix-rain.tsx
 6d03a3bcb77dec9a993a887797a398c342c9234fcabff0cbee3f6ee0bf8908c0  artifacts/api-server/PRICING_ENGINE_PREPARATION.md
-6d77f5fa14b051005523f528b8be7e9fe6ba37bf8f6797ce16d71505fc39e099  artifacts/zioncore-frequency-lab/src/lib/hardware-instruments.test.ts
 6d7aca86245edf5d0a8f6f3ed73bd19316f4865425891eabccd6f3e37e59519e  artifacts/zioncore-frequency-lab/src/components/ui/toggle-group.tsx
 6dcc02fc4cd74b8cc7edffade2f8f89c0bb0f1c3c605aaeb71f16ab280e1d677  scripts/package.json
 6e2b55da1e72376d125acb8a72e24392bf5e12918d8e9630a2cd4e9779a3c35b  artifacts/api-server/src/app.request-id.test.ts
@@ -281,12 +283,14 @@
 733f639951dcd666ccce46e8a5e9f19db1b1483a996da9495d6963e9e5edb925  .github/workflows/zioncore-2nd-ci.yml
 73f5dedda781e5285092ea269f747378dbad8d95631eab638e15b3c31595dc59  artifacts/zioncore-frequency-lab/src/components/ui/scroll-area.tsx
 74223bcccf7ca2ed026d197476abbe3d48fbc531c40f4252445f56954a270c75  artifacts/zioncore-frequency-lab/src/components/ui/progress.tsx
+742b88650d90853088f8e7f41b21de763bdd59d5ce43daf640f4bb77e202444d  artifacts/zioncore-frequency-lab/src/lib/audio-capture-capabilities.test.ts
 742baefd14abec584356a125f206d60e2d246a0785884ee24c283561eb1735b6  artifacts/zioncore-frequency-lab/src/lib/guide-content.ts
 7468bf547dcd7f264206d0f1d901b8dcc56cc54ca28735a5a44651eb7840295c  artifacts/zioncore-frequency-lab/src/pages/voice-v2.css
 749ca9d5774304a70de8e4f7502386e981b04fe5c37b9710337a7b03ae605e06  artifacts/zioncore-frequency-lab/src/lib/dsp-playback.test.ts
 766b597b35e5b7fdb6e200d3d32fe33281878d26cf32d8fa2f62aeb7f534d1ed  lib/api-zod/src/generated/types/aIInterpretationQuoteCurrency.ts
 7671f74b9cb57ab28ced206a755033a2a4160e2726e34c6042fed715bec3272a  artifacts/api-server/src/lib/ai-generation-policy.test.ts
 777d7eb0b086353737ea83c8dab71a94b189c80de0700d47902a3c6ccf603148  artifacts/api-server/src/lib/owner-dashboard-data.ts
+7864b5981e643fe0fe18dc90ac5dce300c8e8a2607f2a72959f64bbc87f6fed4  artifacts/zioncore-frequency-lab/src/lib/live-lab.ts
 7929ba38cfa33a40eff3262c485c0e8b2e1a72c16b9ff71463869545bc706e87  lib/api-zod/src/generated/types/walletSnapshot.ts
 7974b36e3973a8d0c403589bcf8d8aca7547c5c42c4b73924d05f49de18809e5  lib/api-client-react/src/index.ts
 79e0052d5cee64fcd0500413b9cf48e18f71052474f779aa0c7bfa72c93bcd72  artifacts/zioncore-frequency-lab/src/lib/interpretation-comparison.ts
@@ -311,6 +315,7 @@
 7f4f05be2c5c03751e4cbda31607092eacda3ca4cb69de037e239ceb78d4d67f  artifacts/zioncore-frequency-lab/src/lib/acoustic-message.test.ts
 7f6e9ec825db6d12ca33e8e84741bd784c020470c9c2c4bd64bb85dc3845d0ff  lib/api-zod/src/generated/types/ownerFirebaseDiagnosticIndexStatus.ts
 800df1fd07b09623e21d20eb1a88b9306aa62cba5a9a04e7b38c70c0518c08c3  artifacts/zioncore-frequency-lab/src/lib/transmission-adapters.ts
+805bc8d2560a40468e64a649f579af1b5045e2454ec5787752e585ee2455b0ab  artifacts/zioncore-frequency-lab/src/lib/audio-capture-capabilities.ts
 80f5348423b5da46159a7b472026bf0fd312de2a99a2c6a61e2e401d38f1ba5e  artifacts/api-server/src/lib/ai-interpretation-jobs.test.ts
 8155d32dea5d4ddea2048b6d12f83fe4805d9bc87c97b994dbb0d040981334f2  artifacts/zioncore-frequency-lab/src/components/ui/radio-group.tsx
 8177cb7cc2a65b98d76b4839fe5767f68c0624c14a28ac05418d3570cf6ae321  README.md
@@ -394,7 +399,6 @@ a050849d52becc04165e95cdd2ee5dba41dd56f3ddc1bbfb96999ae71cf33ce7  artifacts/api-
 a0d56559327ac76b4346c1d4cd296121e9da9c8492121169bcefed6babee5bcc  .dockerignore
 a109f3537b4214c4d2b92167553dc1a26d59456518ef97238bff92039256668f  artifacts/zioncore-frequency-lab/src/pages/voice-v2.tsx
 a1551ce5f8258f13d315f9a39c606fd8e6011a6a74de40545923ac8ff4edf706  artifacts/zioncore-frequency-lab/src/lib/observation-backup.ts
-a186fe3461a13241be372750ccd2c6a27e01bf764a0021851ba50878082ef83c  artifacts/zioncore-frequency-lab/src/lib/live-lab.test.ts
 a25d7f52f54b3c468e7602d2db33bf07c3aa24269ede042f9d962beb8fcff03f  artifacts/zioncore-frequency-lab/src/pages/public-home/PublicHome.tsx
 a3517c87535ea3b2b7bb7358d6b21e0b9f3e1e50258c6969f1bbac850cfe93fa  artifacts/zioncore-frequency-lab/src/components/protocol-benchmark-panel.css
 a36353ec29de5f4739733c1afbbc063883e505328322dcf86d6a3a2b46b77ad9  ZIONCORE_PHASE_2_SOURCE_PRESERVATION.md
@@ -417,7 +421,6 @@ a97a487477839597e0509986df002efd49d8a60c6259cba9d405e5e63c2c3b09  artifacts/zion
 aa08c1f6c731ca1e98a528503a2670ab45b364bdb9c75b06297a669a3c38e7c3  artifacts/zioncore-frequency-lab/src/lib/protocol-prototype.test.ts
 aa2cd007f6bb61988547fa8c0427c261fcb52c7c5bba0dbebcfe6b2af17fe6e2  artifacts/api-server/src/scripts/upload-zioncore-resonance.ts
 aa2e604c30aa588d47e050396bc140c8d2239feb330ec414c70e161440249774  lib/api-zod/src/generated/types/spectralMatrixAnalysisStatus.ts
-aa39f96877cb9e7f5ca6a877eafd81a245d3beb311c5cafe466a6ef5dc1587ae  artifacts/zioncore-frequency-lab/src/components/messages-page.tsx
 aa4abb63f84301ccf48ad6e3b0f85fc32cde251d0e2a760722275a0ae78d0130  artifacts/zioncore-frequency-lab/src/lib/billing-accessibility.ts
 aa9903289f4cc819ac98fb3600bf445ce65d1b98ec69b093470d38b9f7a01735  artifacts/api-server/src/routes/wallet.ts
 ab13a8f7859a78995217a5674a5ba143c45a5df9f44251a60f180f2f836b91a7  artifacts/zioncore-frequency-lab/firebase.emulator.json
@@ -490,7 +493,6 @@ c7d39ce44dfcf78a97375078bed44a2cb462ea78ad2e93a61b76a94dbeb1e97f  artifacts/zion
 c7e245a2a32475268dfcce9c104e5bb248b0aa5c883a0afd0682002007d81b9c  artifacts/zioncore-frequency-lab/src/components/experiment-design-panel.tsx
 c81eb04a79f68c7f9346509efe2f42be524598f67fbaea70c9335f94f8df8151  lib/api-zod/src/generated/types/audioInterpretationQuoteCurrency.ts
 c8b37940d28614d3ca1271c5f2a3da0757902d41c1ac31ce10a446f2876310c0  artifacts/zioncore-frequency-lab/src/lib/celestial-experiment.test.ts
-c8f0f27edcb743c7ec96d955945e305124d01038c9ae7736586f81e3ead02d60  artifacts/zioncore-frequency-lab/src/lib/live-lab.ts
 c9583cb299a9ba7e88ea259cd6b1aa46dd093db000179940062d6af13d93ff40  artifacts/zioncore-frequency-lab/src/lib/sensor-ingestion.ts
 c97c62e194968f661834528df530090da1e0fcb327bd1c63e768a4e8ec0afdb9  artifacts/zioncore-frequency-lab/src/index.css
 ca9f261b0c401a839c5789e65ca5b07a7ea9c6ce4f7b7408df8b5a8ffbd766fd  scripts/src/meaningful-character-report.test.ts
@@ -542,7 +544,6 @@ dd29f5ef260af67ed09c84505495e3fddbad14009e3b3ce689d0c354ffaf55d3  artifacts/zion
 dd2e5c1a6fa648457379d95b0935b18128e8a2ee301a5a23f9df6c55f683515b  artifacts/zioncore-frequency-lab/src/lib/account-export.ts
 dd65d2e59226a3f384014b596ae701aef50f130cb3061f4657e81c588587b8da  artifacts/zioncore-frequency-lab/src/components/ui/pagination.tsx
 dd67bf5806faa6f2d56fd8c4ec8bf2a53f60123b361eaa027b7918f369f20e7d  artifacts/api-server/src/lib/provider-execution.test.ts
-ddf3f3e5860b43bef95f777c7e342304ce6bde665a5b0f2082d87573b12477a9  artifacts/zioncore-frequency-lab/src/App.tsx
 de087b7cd94fa407caa235e98cfe25de2bad9bc36fc9b9475a3c1c58782eabb8  artifacts/zioncore-frequency-lab/src/lib/packet-replay-window.ts
 de3995f46a2532888dcb50baf5c7717716b3a83110e53525ab2358db0db269e9  artifacts/zioncore-frequency-lab/src/lib/research-agent-evaluation.test.ts
 de5a5d9ae404545fcb0f21123530ffcf89d24a47812c70b3ca1376591e28dbdd  artifacts/zioncore-frequency-lab/src/components/ui/sonner.tsx
